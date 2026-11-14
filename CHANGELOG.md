@@ -1,0 +1,17 @@
+# Muutokset / Changelog
+
+## 0.1.0 – 2026-11-14
+
+- Ensimmäinen versio: Android-widgetin (0.13.0) hintakello iPhonelle
+  [Scriptable](https://scriptable.app)-skriptinä. Kolme kokoa kotivalikkoon:
+  pieni (kello, nykyinen hinta keskellä), keskikokoinen (kello + nykyinen ja
+  kolme seuraavaa varttia ruudukkona) ja suuri (vartit rivinä kellon
+  yläpuolella, hintasuunnan nuoli keskellä). Lukitusnäytön widgeteissä
+  näkyy hinta tekstinä.
+- Rakennettu vartit.fi-sivuston version 1.13.1 kellosta.
+
+*First version: the Android widget's (0.13.0) price clock for iPhone as a
+Scriptable script. Three home-screen sizes: small (clock, current price in the
+centre), medium (clock + now and the next three quarters as a grid) and large
+(the quarters in a row above the clock, price-trend arrow in the centre).
+Lock-screen widgets show the price as text. Built from vartit.fi 1.13.1.*
