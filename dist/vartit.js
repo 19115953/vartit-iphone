@@ -1,8 +1,8 @@
 // Variables used by Scriptable.
 // These must be at the very top of the file. Do not edit.
 // icon-color: deep-green; icon-glyph: clock;
-// vartit 0.1.0 – sähkön hintakello (vartit.fi) iPhonen widgetinä.
-// Built from vartit site 1.13.1. https://github.com/19115953/vartit-iphone
+// vartit 0.2.0 – sähkön hintakello (vartit.fi) iPhonen widgetinä.
+// Built from vartit site 1.15.0. https://github.com/19115953/vartit-iphone
 // Glyph outlines: Liberation Sans, SIL Open Font License 1.1 (see the repo's fonts/OFL.txt).
 
 var vartit = (() => {
@@ -304,6 +304,8 @@ var vartit = (() => {
   var TICK_INNER = 108;
   var TICK_OUTER = 120;
   var R_NUMBER = 132;
+  var R_HOUR_MARK_INNER = 128;
+  var R_NUMBER_COVERED = R_NUMBER - 6;
   var R_FACE = 142;
   var ARROW_TIP_R = R_FACE + 8;
   var ARROW_BASE_R = R_FACE + 24;
@@ -595,6 +597,7 @@ var vartit = (() => {
     const stars = bands.flatMap(starsFor);
     const ticks = [];
     const numbers = [];
+    const hourMarks = [];
     for (let k = 0; k < 12; k++) {
       const rawHour = nowHour + k;
       const hour = rawHour % 24;
@@ -609,6 +612,15 @@ var vartit = (() => {
         moonDate = icon === "moon" ? tomorrow : date;
       }
       const offSeparator = Math.abs(((bearing - separatorBearing) % 360 + 540) % 360 - 180);
+      if (offSeparator >= 6) {
+        const covered = sectors.some((s) => s.outerRadius >= R_NUMBER_COVERED && Math.abs(((s.bearing - bearing) % 360 + 540) % 360 - 180) < QUARTER_DEG);
+        if (covered) {
+          const a = point(R_HOUR_MARK_INNER, bearing);
+          const b = point(R_FACE, bearing);
+          hourMarks.push(`M${round(a.x)} ${round(a.y)}L${round(b.x)} ${round(b.y)}`);
+          continue;
+        }
+      }
       if (!icon && offSeparator < 6) continue;
       const numberPoint = point(R_NUMBER, bearing);
       numbers.push({
@@ -652,7 +664,8 @@ var vartit = (() => {
         separator,
         centerPie,
         gap,
-        ringGaps: ringGapTicks.length ? { d: ringGapTicks.join("") } : null
+        ringGaps: ringGapTicks.length ? { d: ringGapTicks.join("") } : null,
+        hourMarks: hourMarks.length ? { d: hourMarks.join("") } : null
       },
       viewBox: VIEWBOX,
       center: CENTER,
@@ -1036,6 +1049,7 @@ var vartit = (() => {
       (sector) => `<text class="clock-sector-label" x="${sector.label.point.x}" y="${sector.label.point.y}" transform="rotate(${sector.label.rotation} ${sector.label.point.x} ${sector.label.point.y})" dy=".35em">${escapeText(sector.label.text)}</text>`
     ).join("");
     const ringGaps = face.ringGaps ? `<path class="clock-ring-gap" d="${face.ringGaps.d}"></path>` : "";
+    const hourMarks = face.hourMarks ? `<path class="clock-hour-mark-halo" d="${face.hourMarks.d}"></path><path class="clock-hour-mark" d="${face.hourMarks.d}"></path>` : "";
     const separator = face.separator ? `<path class="clock-seam" d="${face.separator.d}"></path>` + (face.separatorLabel ? `<text class="clock-seam-label" x="${face.separator.label.x}" y="${face.separator.label.y}" dy=".35em">${face.separatorLabel}</text>` : "") : "";
     const priceRingLabels = face.priceRings.map(
       (ring) => `<text class="clock-price-ring-label" x="${ring.label.x}" y="${ring.label.y}" dy=".35em">${ring.display}</text>`
@@ -1085,6 +1099,7 @@ var vartit = (() => {
                         ${renderClockMarks(face)}
                         ${sectors}
                         ${ringGaps}
+                        ${hourMarks}
                         ${sectorLabels}
                         ${separator}
                         ${priceRingLabels}
@@ -1151,6 +1166,7 @@ var vartit = (() => {
       areaSentence: "Hinta perustuu Suomen s\xE4hk\xF6n p\xF6rssihintaan Nord Poolissa.",
       timezoneSentence: "Kaikki kellonajat ovat Suomen aikaa.",
       android: { sentence: "Hintakello on saatavilla my\xF6s Androidin aloitusn\xE4yt\xF6n widgettin\xE4:", link: "lataa ja asennusohjeet" },
+      iphone: { sentence: "iPhonella hintakellon saa kotivalikon widgetiksi ilmaisella Scriptable-sovelluksella:", link: "asennusohjeet" },
       apiLastUsed: { prefix: "Nord Pool -rajapintaa k\xE4ytetty viimeksi", at: "klo" }
     },
     periods: {
@@ -1188,6 +1204,7 @@ var vartit = (() => {
           "Kellon keskell\xE4 Nyt-n\xE4kym\xE4ss\xE4 on seuraavan tunnin hintapolku siksak-nuolena: jokainen osa on yksi vartti, joka nousee tai laskee edelliseen verrattuna \u2013 sit\xE4 jyrkemmin, mit\xE4 suurempi muutos on suhteessa hintaan. Vaakasuora osa tarkoittaa suunnilleen samaa hintaa. Koko siksak ja pallon vaalea ja tumma puolisko kallistuvat sen mukaan, mihin hinta on tunnin lopussa menossa \u2013 kuin lentokoneen keinohorisontti. Pallon v\xE4ri on seuraavan tunnin keskihinnan v\xE4ri. Napauttamalla keskikohtaa p\xE4\xE4set aina takaisin Nyt-n\xE4kym\xE4\xE4n.",
           "Ved\xE4 nuolta kellotaulun ymp\xE4ri n\xE4hd\xE4ksesi mink\xE4 tahansa nelj\xE4nnestunnin hinnan mill\xE4 tahansa n\xE4kym\xE4ll\xE4 \u2013 keskell\xE4 oleva nuoli n\xE4ytt\xE4\xE4 silloin hintasuunnan siit\xE4 hetkest\xE4 eteenp\xE4in. Vapauta sormi tai hiiri palataksesi n\xE4kym\xE4n omaan oletuskohtaan.",
           "Vilkkuva palkki, jonka p\xE4\xE4ll\xE4 lukee hinta, tarkoittaa todella kallista hetke\xE4 (yli 30 snt/kWh) \u2013 asteikkoa ei venytet\xE4 sit\xE4 varten, joten hinta n\xE4ytet\xE4\xE4n numerona.",
+          "Jos pitk\xE4t palkit peitt\xE4v\xE4t tuntinumerot, kunkin peittyneen tunnin paikalla on valkoinen viiva \u2013 kuin kellossa ilman numeroita.",
           "Kellon yl\xE4puolella olevat painikkeet (Nyt / Seuraava / Loput) n\xE4ytt\xE4v\xE4t kauemmas tulevaisuuteen heti, kun sellaista tietoa on saatavilla."
         ],
         legend: {
@@ -1267,6 +1284,7 @@ var vartit = (() => {
       areaSentence: "Prices are Finland's electricity exchange price from Nord Pool.",
       timezoneSentence: "All times are shown in Finnish time.",
       android: { sentence: "The price clock is also available as an Android home-screen widget:", link: "download and install guide" },
+      iphone: { sentence: "On iPhone, the price clock works as a home-screen widget with the free Scriptable app:", link: "install guide" },
       apiLastUsed: { prefix: "Nord Pool API last used", at: "at" }
     },
     periods: {
@@ -1304,6 +1322,7 @@ var vartit = (() => {
           "The zigzag arrow in the center of the Now view is the coming hour's price path: each leg is one quarter-hour, rising or falling against the one before \u2014 steeper the bigger the change relative to the price. A level leg means about the same price. The whole zigzag, and the disc's lighter and darker halves, tilt with where the price ends up at the end of the hour \u2014 like an aircraft's artificial horizon. The disc has the next hour's average price color. Tap the center any time to jump straight back to the Now view.",
           "Drag the arrow around the dial to preview any quarter-hour's price on any view \u2014 the arrow in the center then shows the price trend from that moment on. Release to snap back to that view's own default spot.",
           "A blinking bar with its price written on it means a genuinely extreme price (over 30 c/kWh) \u2014 the scale never stretches to fit it, so the number is shown instead.",
+          "When long bars cover the hour numbers, a white mark stands in for each covered hour \u2014 like a watch without numbers.",
           "The Now / Next / Later buttons above the clock look further into the future as soon as that data is available."
         ],
         legend: {
@@ -1383,6 +1402,7 @@ var vartit = (() => {
       areaSentence: "Priset baseras p\xE5 Finlands elb\xF6rspris fr\xE5n Nord Pool.",
       timezoneSentence: "Alla tider visas i finsk tid.",
       android: { sentence: "Prisklockan finns ocks\xE5 som en widget f\xF6r Androids hemsk\xE4rm:", link: "nedladdning och installationsanvisningar" },
+      iphone: { sentence: "P\xE5 iPhone fungerar prisklockan som en widget p\xE5 hemsk\xE4rmen med den kostnadsfria appen Scriptable:", link: "installationsanvisningar" },
       apiLastUsed: { prefix: "Nord Pool-API senast anv\xE4nt", at: "kl." }
     },
     periods: {
@@ -1420,6 +1440,7 @@ var vartit = (() => {
           "Sicksackpilen i mitten p\xE5 Nu-vyn \xE4r n\xE4sta timmes prisv\xE4g: varje del \xE4r en kvart som stiger eller sjunker j\xE4mf\xF6rt med den f\xF6reg\xE5ende \u2013 brantare ju st\xF6rre f\xF6r\xE4ndringen \xE4r i f\xF6rh\xE5llande till priset. En v\xE5gr\xE4t del betyder ungef\xE4r samma pris. Hela sicksacken och skivans ljusare och m\xF6rkare halvor lutar efter vart priset \xE4r p\xE5 v\xE4g vid timmens slut \u2013 som ett flygplans konstgjorda horisont. Skivans f\xE4rg \xE4r n\xE4sta timmes medelprisf\xE4rg. Tryck p\xE5 mitten n\xE4r som helst f\xF6r att hoppa direkt tillbaka till Nu-vyn.",
           "Dra pilen runt urtavlan f\xF6r att se priset f\xF6r valfri kvart i vilken vy som helst \u2013 pilen i mitten visar d\xE5 pristrenden fr\xE5n den stunden. Sl\xE4pp f\xF6r att \xE5terg\xE5 till vyns eget standardl\xE4ge.",
           "En blinkande stapel med priset skrivet p\xE5 den betyder ett verkligt extremt pris (\xF6ver 30 cent/kWh) \u2013 skalan str\xE4cks aldrig ut f\xF6r det, s\xE5 priset visas som siffror ist\xE4llet.",
+          "N\xE4r l\xE5nga staplar t\xE4cker timsiffrorna markeras varje t\xE4ckt timme med ett vitt streck \u2013 som en klocka utan siffror.",
           "Knapparna Nu / N\xE4sta / Senare ovanf\xF6r klockan visar l\xE4ngre in i framtiden s\xE5 snart den informationen finns."
         ],
         legend: {
@@ -1499,6 +1520,7 @@ var vartit = (() => {
       areaSentence: "Hind p\xF5hineb Soome elektrib\xF6rsi hinnal Nord Poolist.",
       timezoneSentence: "K\xF5ik kellaajad on Soome aja j\xE4rgi.",
       android: { sentence: "Hinnakell on saadaval ka Androidi avaekraani vidinana:", link: "allalaadimine ja paigaldusjuhend" },
+      iphone: { sentence: "iPhone\u2019is t\xF6\xF6tab hinnakell avaekraani vidinana tasuta Scriptable\u2019i rakendusega:", link: "paigaldusjuhend" },
       apiLastUsed: { prefix: "Nord Pool API-d viimati kasutatud", at: "kell" }
     },
     periods: {
@@ -1536,6 +1558,7 @@ var vartit = (() => {
           "Siksaknool kella keskel N\xFC\xFCd-vaates on j\xE4rgmise tunni hinnatee: iga osa on \xFCks veerandtund, mis t\xF5useb v\xF5i langeb eelmisega v\xF5rreldes \u2013 seda j\xE4rsemalt, mida suurem on muutus hinna suhtes. Horisontaalne osa t\xE4hendab umbes sama hinda. Kogu siksak ning ketta heledam ja tumedam pool kalduvad selle j\xE4rgi, kuhu hind tunni l\xF5puks liigub \u2013 nagu lennuki tehishorisont. Ketta v\xE4rv on j\xE4rgmise tunni keskmise hinna v\xE4rv. Puuduta keskosa igal ajal, et h\xFCpata otse tagasi N\xFC\xFCd-vaatesse.",
           "Lohista noolt \xFCmber numbrilaua, et n\xE4ha suvalise veerandtunni hinda mis tahes vaates \u2013 keskel olev nool n\xE4itab siis hinnasuunda sellest hetkest edasi. Vabasta, et naasta selle vaate enda vaikeasendisse.",
           "Vilkuv tulp, millele on kirjutatud hind, t\xE4hendab t\xF5eliselt k\xF5rget hinda (\xFCle 30 sendi/kWh) \u2013 skaalat ei venitata selle jaoks, seega n\xE4idatakse hind numbrina.",
+          "Kui pikad tulbad katavad tunninumbrid, t\xE4histab iga kaetud tundi valge kriips \u2013 nagu numbriteta kell.",
           "Kella kohal olevad nupud (N\xFC\xFCd / J\xE4rgmine / Hiljem) n\xE4itavad kaugemale tulevikku niipea, kui see teave on saadaval."
         ],
         legend: {
@@ -1590,7 +1613,7 @@ var vartit = (() => {
   var nowDisc = (current2, center) => current2 ? `<circle class="clock-now-disc clock-${current2.class}" cx="${center}" cy="${center}" r="${NOW_DISC_RADIUS}"></circle><text class="clock-now-price" x="${center}" y="${center}" dy=".35em">${escapeText(current2.display)}</text>` : "";
   var nowColor = (current2) => {
     if (!current2) return null;
-    const m = ".clock-face-bg{fill:#eef1f4;stroke:#d8dde3;stroke-width:2}.clock-band-night{fill:#333a4d}.clock-gap{fill:url(#clock-gap-hatch)}.clock-gap-hatch-bg{fill:#eef1f4}.clock-gap-hatch-line{stroke:#c3c9d2;stroke-width:2}.clock-star{fill:#ffffff;fill-opacity:.8}.clock-price-ring{fill:none;stroke:#b9c0cb;stroke-width:1;stroke-dasharray:2 3}.clock-price-ring-label{font-size:9px;font-weight:700;fill:#1a1a1a;text-anchor:middle;stroke:#fff;stroke-width:3px;stroke-linejoin:round}.clock-sector{stroke:#fff;stroke-width:1}.clock-ring-gap{fill:none;stroke:#4b5563;stroke-width:1}.clock-seam{stroke:#e0342a;stroke-width:1.6;stroke-dasharray:4 2.5}.clock-seam-label{font-size:11px;font-weight:700;fill:#4b5563;text-anchor:middle;stroke:#fff;stroke-width:2.5px;stroke-linejoin:round}.clock-cheap{fill:#12a08a}.clock-medium{fill:#eb9c00}.clock-expensive{fill:#d85a4a}.clock-negative{fill:#2f80e0}.clock-unknown{fill:#e2e6eb}.clock-sector-label{font-size:12px;font-weight:700;fill:#fff;text-anchor:middle;stroke:rgba(0, 0, 0, .45);stroke-width:2px;stroke-linejoin:round}.clock-tick{stroke-width:1.5}.clock-tick-day{stroke:#1a1a1a;stroke-opacity:.25}.clock-tick-night{stroke:#fff;stroke-opacity:.5}.clock-number{font-size:15px;font-weight:700;text-anchor:middle}.clock-number-day{fill:#1a1a1a}.clock-number-night{fill:#f1f2f6}.clock-daymark-sun{fill:#f7c600;stroke:#c99700;stroke-width:.5}.clock-daymark-rays{fill:none;stroke:#e8ab00;stroke-width:1.6;stroke-linecap:round}.clock-daymark-moon{fill:#f4ecc0;stroke:none}.clock-daymark-moondisc{fill:none;stroke:#f4ecc0;stroke-opacity:.3;stroke-width:.8}.clock-center-pie{stroke:#fff;stroke-width:1}.clock-trend-disc{stroke:#fff;stroke-width:1.5}.clock-trend-sky{fill:#fff;fill-opacity:.26}.clock-trend-ground{fill:#000;fill-opacity:.32}.clock-trend-glyph{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.clock-arrow{fill:#1a1a1a}".match(new RegExp(`\\.clock-${current2.class}\\{fill:(#[0-9a-fA-F]{6})`));
+    const m = ".clock-face-bg{fill:#eef1f4;stroke:#d8dde3;stroke-width:2}.clock-band-night{fill:#333a4d}.clock-gap{fill:url(#clock-gap-hatch)}.clock-gap-hatch-bg{fill:#eef1f4}.clock-gap-hatch-line{stroke:#c3c9d2;stroke-width:2}.clock-star{fill:#ffffff;fill-opacity:.8}.clock-price-ring{fill:none;stroke:#b9c0cb;stroke-width:1;stroke-dasharray:2 3}.clock-price-ring-label{font-size:9px;font-weight:700;fill:#1a1a1a;text-anchor:middle;stroke:#fff;stroke-width:3px;stroke-linejoin:round}.clock-sector{stroke:#fff;stroke-width:1}.clock-ring-gap{fill:none;stroke:#4b5563;stroke-width:1}.clock-seam{stroke:#e0342a;stroke-width:1.6;stroke-dasharray:4 2.5}.clock-seam-label{font-size:11px;font-weight:700;fill:#4b5563;text-anchor:middle;stroke:#fff;stroke-width:2.5px;stroke-linejoin:round}.clock-cheap{fill:#12a08a}.clock-medium{fill:#eb9c00}.clock-expensive{fill:#d85a4a}.clock-negative{fill:#2f80e0}.clock-unknown{fill:#e2e6eb}.clock-sector-label{font-size:12px;font-weight:700;fill:#fff;text-anchor:middle;stroke:rgba(0, 0, 0, .45);stroke-width:2px;stroke-linejoin:round}.clock-tick{stroke-width:1.5}.clock-tick-day{stroke:#1a1a1a;stroke-opacity:.25}.clock-tick-night{stroke:#fff;stroke-opacity:.5}.clock-hour-mark,\n.clock-hour-mark-halo{fill:none;stroke-linecap:round}.clock-hour-mark{stroke:#fff;stroke-width:6}.clock-hour-mark-halo{stroke:rgba(0, 0, 0, .45);stroke-width:8.5}.clock-number{font-size:15px;font-weight:700;text-anchor:middle}.clock-number-day{fill:#1a1a1a}.clock-number-night{fill:#f1f2f6}.clock-daymark-sun{fill:#f7c600;stroke:#c99700;stroke-width:.5}.clock-daymark-rays{fill:none;stroke:#e8ab00;stroke-width:1.6;stroke-linecap:round}.clock-daymark-moon{fill:#f4ecc0;stroke:none}.clock-daymark-moondisc{fill:none;stroke:#f4ecc0;stroke-opacity:.3;stroke-width:.8}.clock-center-pie{stroke:#fff;stroke-width:1}.clock-trend-disc{stroke:#fff;stroke-width:1.5}.clock-trend-sky{fill:#fff;fill-opacity:.26}.clock-trend-ground{fill:#000;fill-opacity:.32}.clock-trend-glyph{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.clock-arrow{fill:#1a1a1a}".match(new RegExp(`\\.clock-${current2.class}\\{fill:(#[0-9a-fA-F]{6})`));
     return m ? m[1] : null;
   };
   var HAND_TIP = 140;
@@ -1639,7 +1662,7 @@ var vartit = (() => {
     const viewBox = `${c - extent} ${c - extent} ${2 * extent} ${2 * extent}`;
     return svg.replace(
       /^<svg[^>]*>/,
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}"${color ? ` data-now-color="${color}"` : ""}><style>${".clock-face-bg{fill:#eef1f4;stroke:#d8dde3;stroke-width:2}.clock-band-night{fill:#333a4d}.clock-gap{fill:url(#clock-gap-hatch)}.clock-gap-hatch-bg{fill:#eef1f4}.clock-gap-hatch-line{stroke:#c3c9d2;stroke-width:2}.clock-star{fill:#ffffff;fill-opacity:.8}.clock-price-ring{fill:none;stroke:#b9c0cb;stroke-width:1;stroke-dasharray:2 3}.clock-price-ring-label{font-size:9px;font-weight:700;fill:#1a1a1a;text-anchor:middle;stroke:#fff;stroke-width:3px;stroke-linejoin:round}.clock-sector{stroke:#fff;stroke-width:1}.clock-ring-gap{fill:none;stroke:#4b5563;stroke-width:1}.clock-seam{stroke:#e0342a;stroke-width:1.6;stroke-dasharray:4 2.5}.clock-seam-label{font-size:11px;font-weight:700;fill:#4b5563;text-anchor:middle;stroke:#fff;stroke-width:2.5px;stroke-linejoin:round}.clock-cheap{fill:#12a08a}.clock-medium{fill:#eb9c00}.clock-expensive{fill:#d85a4a}.clock-negative{fill:#2f80e0}.clock-unknown{fill:#e2e6eb}.clock-sector-label{font-size:12px;font-weight:700;fill:#fff;text-anchor:middle;stroke:rgba(0, 0, 0, .45);stroke-width:2px;stroke-linejoin:round}.clock-tick{stroke-width:1.5}.clock-tick-day{stroke:#1a1a1a;stroke-opacity:.25}.clock-tick-night{stroke:#fff;stroke-opacity:.5}.clock-number{font-size:15px;font-weight:700;text-anchor:middle}.clock-number-day{fill:#1a1a1a}.clock-number-night{fill:#f1f2f6}.clock-daymark-sun{fill:#f7c600;stroke:#c99700;stroke-width:.5}.clock-daymark-rays{fill:none;stroke:#e8ab00;stroke-width:1.6;stroke-linecap:round}.clock-daymark-moon{fill:#f4ecc0;stroke:none}.clock-daymark-moondisc{fill:none;stroke:#f4ecc0;stroke-opacity:.3;stroke-width:.8}.clock-center-pie{stroke:#fff;stroke-width:1}.clock-trend-disc{stroke:#fff;stroke-width:1.5}.clock-trend-sky{fill:#fff;fill-opacity:.26}.clock-trend-ground{fill:#000;fill-opacity:.32}.clock-trend-glyph{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.clock-arrow{fill:#1a1a1a}"}${EXTRA_CSS}</style><defs><clipPath id="widget-rim"><circle cx="${c}" cy="${c}" r="${extent - 1}"></circle></clipPath></defs><g clip-path="url(#widget-rim)">`
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}"${color ? ` data-now-color="${color}"` : ""}><style>${".clock-face-bg{fill:#eef1f4;stroke:#d8dde3;stroke-width:2}.clock-band-night{fill:#333a4d}.clock-gap{fill:url(#clock-gap-hatch)}.clock-gap-hatch-bg{fill:#eef1f4}.clock-gap-hatch-line{stroke:#c3c9d2;stroke-width:2}.clock-star{fill:#ffffff;fill-opacity:.8}.clock-price-ring{fill:none;stroke:#b9c0cb;stroke-width:1;stroke-dasharray:2 3}.clock-price-ring-label{font-size:9px;font-weight:700;fill:#1a1a1a;text-anchor:middle;stroke:#fff;stroke-width:3px;stroke-linejoin:round}.clock-sector{stroke:#fff;stroke-width:1}.clock-ring-gap{fill:none;stroke:#4b5563;stroke-width:1}.clock-seam{stroke:#e0342a;stroke-width:1.6;stroke-dasharray:4 2.5}.clock-seam-label{font-size:11px;font-weight:700;fill:#4b5563;text-anchor:middle;stroke:#fff;stroke-width:2.5px;stroke-linejoin:round}.clock-cheap{fill:#12a08a}.clock-medium{fill:#eb9c00}.clock-expensive{fill:#d85a4a}.clock-negative{fill:#2f80e0}.clock-unknown{fill:#e2e6eb}.clock-sector-label{font-size:12px;font-weight:700;fill:#fff;text-anchor:middle;stroke:rgba(0, 0, 0, .45);stroke-width:2px;stroke-linejoin:round}.clock-tick{stroke-width:1.5}.clock-tick-day{stroke:#1a1a1a;stroke-opacity:.25}.clock-tick-night{stroke:#fff;stroke-opacity:.5}.clock-hour-mark,\n.clock-hour-mark-halo{fill:none;stroke-linecap:round}.clock-hour-mark{stroke:#fff;stroke-width:6}.clock-hour-mark-halo{stroke:rgba(0, 0, 0, .45);stroke-width:8.5}.clock-number{font-size:15px;font-weight:700;text-anchor:middle}.clock-number-day{fill:#1a1a1a}.clock-number-night{fill:#f1f2f6}.clock-daymark-sun{fill:#f7c600;stroke:#c99700;stroke-width:.5}.clock-daymark-rays{fill:none;stroke:#e8ab00;stroke-width:1.6;stroke-linecap:round}.clock-daymark-moon{fill:#f4ecc0;stroke:none}.clock-daymark-moondisc{fill:none;stroke:#f4ecc0;stroke-opacity:.3;stroke-width:.8}.clock-center-pie{stroke:#fff;stroke-width:1}.clock-trend-disc{stroke:#fff;stroke-width:1.5}.clock-trend-sky{fill:#fff;fill-opacity:.26}.clock-trend-ground{fill:#000;fill-opacity:.32}.clock-trend-glyph{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.clock-arrow{fill:#1a1a1a}"}${EXTRA_CSS}</style><defs><clipPath id="widget-rim"><circle cx="${c}" cy="${c}" r="${extent - 1}"></circle></clipPath></defs><g clip-path="url(#widget-rim)">`
     ).replace(/<\/svg>$/, "</g></svg>");
   };
   var HEADER_WIDTH = 328;
@@ -1665,7 +1688,7 @@ var vartit = (() => {
       return `<g class="chip${i === 0 ? " chip-now" : ""}"><rect class="clock-${q.class}" x="${inset}" y="${inset}" width="${CHIP_WIDTH - 2 * inset}" height="${HEADER_HEIGHT - 2 * inset}" rx="${CHIP_RADIUS}"></rect><text class="chip-time" x="${cx}" y="22">${escapeText(label)}</text><text class="chip-price" x="${cx}" y="55" style="font-size:${priceSize}px">${escapeText(q.display)}</text></g>`;
     });
   };
-  var chipsSvg = (chips, width, height, place) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}"><style>${".clock-face-bg{fill:#eef1f4;stroke:#d8dde3;stroke-width:2}.clock-band-night{fill:#333a4d}.clock-gap{fill:url(#clock-gap-hatch)}.clock-gap-hatch-bg{fill:#eef1f4}.clock-gap-hatch-line{stroke:#c3c9d2;stroke-width:2}.clock-star{fill:#ffffff;fill-opacity:.8}.clock-price-ring{fill:none;stroke:#b9c0cb;stroke-width:1;stroke-dasharray:2 3}.clock-price-ring-label{font-size:9px;font-weight:700;fill:#1a1a1a;text-anchor:middle;stroke:#fff;stroke-width:3px;stroke-linejoin:round}.clock-sector{stroke:#fff;stroke-width:1}.clock-ring-gap{fill:none;stroke:#4b5563;stroke-width:1}.clock-seam{stroke:#e0342a;stroke-width:1.6;stroke-dasharray:4 2.5}.clock-seam-label{font-size:11px;font-weight:700;fill:#4b5563;text-anchor:middle;stroke:#fff;stroke-width:2.5px;stroke-linejoin:round}.clock-cheap{fill:#12a08a}.clock-medium{fill:#eb9c00}.clock-expensive{fill:#d85a4a}.clock-negative{fill:#2f80e0}.clock-unknown{fill:#e2e6eb}.clock-sector-label{font-size:12px;font-weight:700;fill:#fff;text-anchor:middle;stroke:rgba(0, 0, 0, .45);stroke-width:2px;stroke-linejoin:round}.clock-tick{stroke-width:1.5}.clock-tick-day{stroke:#1a1a1a;stroke-opacity:.25}.clock-tick-night{stroke:#fff;stroke-opacity:.5}.clock-number{font-size:15px;font-weight:700;text-anchor:middle}.clock-number-day{fill:#1a1a1a}.clock-number-night{fill:#f1f2f6}.clock-daymark-sun{fill:#f7c600;stroke:#c99700;stroke-width:.5}.clock-daymark-rays{fill:none;stroke:#e8ab00;stroke-width:1.6;stroke-linecap:round}.clock-daymark-moon{fill:#f4ecc0;stroke:none}.clock-daymark-moondisc{fill:none;stroke:#f4ecc0;stroke-opacity:.3;stroke-width:.8}.clock-center-pie{stroke:#fff;stroke-width:1}.clock-trend-disc{stroke:#fff;stroke-width:1.5}.clock-trend-sky{fill:#fff;fill-opacity:.26}.clock-trend-ground{fill:#000;fill-opacity:.32}.clock-trend-glyph{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.clock-arrow{fill:#1a1a1a}"}${HEADER_CSS}</style>` + chips.map((chip, i) => {
+  var chipsSvg = (chips, width, height, place) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}"><style>${".clock-face-bg{fill:#eef1f4;stroke:#d8dde3;stroke-width:2}.clock-band-night{fill:#333a4d}.clock-gap{fill:url(#clock-gap-hatch)}.clock-gap-hatch-bg{fill:#eef1f4}.clock-gap-hatch-line{stroke:#c3c9d2;stroke-width:2}.clock-star{fill:#ffffff;fill-opacity:.8}.clock-price-ring{fill:none;stroke:#b9c0cb;stroke-width:1;stroke-dasharray:2 3}.clock-price-ring-label{font-size:9px;font-weight:700;fill:#1a1a1a;text-anchor:middle;stroke:#fff;stroke-width:3px;stroke-linejoin:round}.clock-sector{stroke:#fff;stroke-width:1}.clock-ring-gap{fill:none;stroke:#4b5563;stroke-width:1}.clock-seam{stroke:#e0342a;stroke-width:1.6;stroke-dasharray:4 2.5}.clock-seam-label{font-size:11px;font-weight:700;fill:#4b5563;text-anchor:middle;stroke:#fff;stroke-width:2.5px;stroke-linejoin:round}.clock-cheap{fill:#12a08a}.clock-medium{fill:#eb9c00}.clock-expensive{fill:#d85a4a}.clock-negative{fill:#2f80e0}.clock-unknown{fill:#e2e6eb}.clock-sector-label{font-size:12px;font-weight:700;fill:#fff;text-anchor:middle;stroke:rgba(0, 0, 0, .45);stroke-width:2px;stroke-linejoin:round}.clock-tick{stroke-width:1.5}.clock-tick-day{stroke:#1a1a1a;stroke-opacity:.25}.clock-tick-night{stroke:#fff;stroke-opacity:.5}.clock-hour-mark,\n.clock-hour-mark-halo{fill:none;stroke-linecap:round}.clock-hour-mark{stroke:#fff;stroke-width:6}.clock-hour-mark-halo{stroke:rgba(0, 0, 0, .45);stroke-width:8.5}.clock-number{font-size:15px;font-weight:700;text-anchor:middle}.clock-number-day{fill:#1a1a1a}.clock-number-night{fill:#f1f2f6}.clock-daymark-sun{fill:#f7c600;stroke:#c99700;stroke-width:.5}.clock-daymark-rays{fill:none;stroke:#e8ab00;stroke-width:1.6;stroke-linecap:round}.clock-daymark-moon{fill:#f4ecc0;stroke:none}.clock-daymark-moondisc{fill:none;stroke:#f4ecc0;stroke-opacity:.3;stroke-width:.8}.clock-center-pie{stroke:#fff;stroke-width:1}.clock-trend-disc{stroke:#fff;stroke-width:1.5}.clock-trend-sky{fill:#fff;fill-opacity:.26}.clock-trend-ground{fill:#000;fill-opacity:.32}.clock-trend-glyph{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.clock-arrow{fill:#1a1a1a}"}${HEADER_CSS}</style>` + chips.map((chip, i) => {
     const [x, y] = place(i);
     return `<g transform="translate(${x} ${y})">${chip}</g>`;
   }).join("") + "</svg>";
@@ -2491,7 +2514,7 @@ var vartit = (() => {
   var download = async () => {
     const req = new Request(URL_PRICES);
     req.timeoutInterval = 15;
-    req.headers = { "User-Agent": `vartit-iphone/${"0.1.0"}` };
+    req.headers = { "User-Agent": `vartit-iphone/${"0.2.0"}` };
     const body = await req.loadString();
     const status = req.response?.statusCode;
     if (status !== 200) throw new Error(`HTTP ${status}`);

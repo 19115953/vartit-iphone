@@ -1,5 +1,16 @@
 # Muutokset / Changelog
 
+## 0.2.0 – 2026-11-27
+
+- Kalliina päivänä, kun pitkät palkit peittävät tuntinumerot, kunkin
+  peittyneen tunnin kohdalla on valkoinen pyöreäpäinen viiva – kuin kellossa
+  ilman numeroita. Tavallisena päivänä kello on ennallaan.
+- Rakennettu vartit.fi-sivuston version 1.15.0 kellosta.
+
+*On an expensive day, when long bars cover the hour numbers, each covered hour
+gets a white rounded mark, like a watch without numbers. On a normal day the
+clock is unchanged. Built from vartit.fi 1.15.0.*
+
 ## 0.1.0 – 2026-11-14
 
 - Ensimmäinen versio: Android-widgetin (0.13.0) hintakello iPhonelle
