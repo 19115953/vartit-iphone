@@ -31,6 +31,8 @@ const FIXTURES = [
     { file: 'prices-2026-10-03.json', now: '2026-10-03T10:20:00Z' },  // tomorrow unknown -> hatched gap
     { file: 'prices-2026-10-05.json', now: '2026-10-05T22:20:00Z' },  // "<0,00" night
     { file: 'prices-2026-11-10.json', now: '2026-11-10T15:20:00Z' },  // expensive, long bars
+    { file: 'prices-2026-11-26.json', now: '2026-11-26T05:30:00Z' },  // very expensive: hour marks, main rings
+    { file: 'prices-2026-11-28.json', now: '2026-11-28T07:20:00Z' },  // normal day, all numbers
 ];
 const fixture = (f) => readFileSync(join(here, 'fixtures', f), 'utf8');
 

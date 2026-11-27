@@ -13,7 +13,16 @@ joten App Storea, Macia tai Applen kehittäjätiliä ei tarvita.
 
 | Suuri | Keskikokoinen | Pieni |
 |---|---|---|
-| <img src="screenshots/large.png" width="300" alt="Suuri widget: nykyinen ja kolme seuraavaa varttia kellon yläpuolella"> | <img src="screenshots/medium.png" width="300" alt="Keskikokoinen widget: kello ja vartit ruudukkona"> | <img src="screenshots/small.png" width="150" alt="Pieni widget: nykyinen hinta kellon keskellä"> |
+| <img src="screenshots/large.png" width="300" alt="Suuri widget tavallisena päivänä: nykyinen ja kolme seuraavaa varttia kellon yläpuolella"> | <img src="screenshots/medium.png" width="300" alt="Keskikokoinen widget: kello ja vartit ruudukkona"> | <img src="screenshots/small.png" width="150" alt="Pieni widget: nykyinen hinta kellon keskellä"> |
+
+*Tavallinen päivä: lauantai 28.11.2026 klo 9.20 (hinnat 7–19 snt).*
+
+### Erilaisia päiviä
+
+| Hyvin kallis päivä | Huomisen hinnat puuttuvat | Negatiivinen yö |
+|---|---|---|
+| <img src="screenshots/kallis-paiva.png" width="260" alt="Suuri widget kalliina päivänä: pitkät punaiset palkit hintoineen, tuntinumeroiden tilalla valkoiset tuntimerkit"> | <img src="screenshots/huominen-puuttuu.png" width="260" alt="Suuri widget halpana päivänä: huomisen kohdalla viivoitettu kiila"> | <img src="screenshots/negatiivinen-yo.png" width="260" alt="Suuri widget yöllä: siniset alle nollan hinnat"> |
+| To 26.11.2026 klo 7.30. Palkit peittävät tuntinumerot, joten niiden paikalla on valkoiset **tuntimerkit**. **10 ja 20 sentin päärenkaat** näkyvät tummana varjona palkkien yli. Yli 30 sentin palkeissa on hinta. | La 3.10.2026 klo 13.20. Huomisen hintoja ei ole vielä julkaistu (Nord Pool julkaisee ne iltapäivällä), joten niiden kohdalla on **viivoitettu kiila**. | Ti 6.10.2026 klo 1.20. **Sininen** = hinta alle nollan; `<0,00` on niin pieni negatiivinen hinta, että se pyöristyisi nollaksi. Tumma tausta on yö. |
 
 ## Asennus
 
